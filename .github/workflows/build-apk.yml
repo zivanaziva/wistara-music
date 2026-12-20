@@ -14,7 +14,14 @@ jobs:
       - uses: actions/checkout@v4
 
       - name: Extract source
-        run: unzip -o WISTARA-MUSIC-source.zip -d .
+        run: |
+          ls -lah
+          ZIP=$(find . -maxdepth 2 -iname "WISTARA-MUSIC-source*.zip" | head -n 1)
+          if [ -z "$ZIP" ]; then
+            echo "ZIP source tidak ditemukan"
+            exit 1
+          fi
+          unzip -o "$ZIP" -d .
 
       - uses: actions/setup-java@v4
         with:
@@ -24,7 +31,6 @@ jobs:
       - name: Locate Android SDK
         run: |
           echo "ANDROID_HOME=$ANDROID_HOME"
-          echo "ANDROID_SDK_ROOT=$ANDROID_SDK_ROOT"
           find "$ANDROID_HOME/cmdline-tools" -name sdkmanager -type f
 
       - name: Install required SDK packages
